@@ -50,4 +50,8 @@ async def train(target:str = Form(...),train_name:str = Form(...),data_id : str 
     print(target)
     print(train_name)
     print(data_id)
-    return {target,train_name,data_id}
+
+    try:
+        uuid.UUID(data_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Data id not valid")
