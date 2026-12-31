@@ -7,6 +7,14 @@ from fastapi.staticfiles import StaticFiles
 from fastapi import UploadFile,File
 from fastapi import HTTPException
 import pandas as pd
+from scipy.cluster.hierarchy import average
+from sklearn.metrics import accuracy_score
+from sklearn.metrics import precision_score
+from sklearn.metrics import recall_score
+from sklearn.metrics import f1_score
+from sklearn.metrics import mean_squared_error
+from sklearn.metrics import mean_absolute_error
+from sklearn.metrics import r2_score
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder
@@ -124,9 +132,23 @@ async def train(target:str = Form(...),train_name:str = Form(...),data_id : str 
             )
         ]
     )
-
-    x_train,x_test,y_train,y_test = train_test_split(x,y,test_size=0.2,random_state=42)
-
+    if train_name == "regression":
+        x_train,x_test,y_train,y_test = train_test_split(x,y,test_size=0.2,random_state=42)
+    else:
+        test_count = np.ceil(len(y) * 0.2)
+        train_count = len(y) - test_count
+        class_count = y.nunique()
+        if test_count < class_count or train_count < class_count:
+            raise HTTPException(status_code=400, detail="train count not valid")
+        x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42,stratify=y)
+    if train_name == "regression":
+        if not pd.api.types.is_numeric_dtype(y):
+            raise HTTPException(status_code=400, detail="y is not numeric")
+    else:
+        if y.nunique() < 2:
+            raise HTTPException(status_code=400, detail="y_train must have at least 2 classes")
+        if y.value_counts().min() < 2:
+            raise HTTPException(status_code=400, detail="y_train must have at least 2 classes")
     if train_name == "regression":
         models = {
             "Linear Regression" : LinearRegression(),
@@ -137,13 +159,58 @@ async def train(target:str = Form(...),train_name:str = Form(...),data_id : str 
             "Logistic Regression" : LogisticRegression(),
             "KNN" : KNeighborsClassifier(),
         }
+    l = []
     for i,m in models.items():
         model_p = Pipeline([
             ("preprocessor" ,preprocessor),
             ("model" , m )
         ])
         model_p.fit(x_train,y_train)
-        y_pred = model_p.predict(x_test)
-        print(y_pred)
-        print(i)
+
+        if train_name == "regression":
+            y_pred = model_p.predict(x_test)
+            print(y_pred)
+            print(i)
+            mae = mean_absolute_error(y_test,y_pred)
+            mse = mean_squared_error(y_test,y_pred)
+            rmse = np.sqrt(mean_squared_error(y_test,y_pred))
+            r2 = r2_score(y_test,y_pred)
+
+            print(mae)
+            print(mse)
+            print(rmse)
+            print(r2)
+            l.append({"name" : i,
+                      "mse" : mse,
+                      "rmse" : rmse,
+                      "r2" : r2,
+                      "mae" : mae,
+                      })
+
+
+        else:
+            y_pred = model_p.predict(x_test)
+            accuracy = accuracy_score(y_test,y_pred)
+            precision = precision_score(y_test,y_pred,average = "weighted",zero_division = 0)
+            recall = recall_score(y_test,y_pred,average = "weighted",zero_division = 0)
+            f1 = f1_score(y_test,y_pred,average = "weighted",zero_division = 0)
+            l.append({"name" : i,
+                      "accuracy" : accuracy,
+                      "precision" : precision,
+                      "recall" : recall,
+                      "f1" : f1,})
+
+
+    print(l)
+
+
+    if train_name == "regression":
+        l.sort(key=lambda x: x["rmse"])
+    else:
+        l.sort(key=lambda x: x["f1"] ,reverse=True)
+    best_m = l[0]
+    print(best_m)
+    print(l)
+
+
 
