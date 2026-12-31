@@ -71,7 +71,7 @@ async def upload(request: Request,file: UploadFile = File(...)):
     )
 
 @app.post("/train")
-async def train(target:str = Form(...),train_name:str = Form(...),data_id : str = Form(...)):
+async def train(request: Request,target:str = Form(...),train_name:str = Form(...),data_id : str = Form(...)):
     print(target)
     print(train_name)
     print(data_id)
@@ -217,6 +217,16 @@ async def train(target:str = Form(...),train_name:str = Form(...),data_id : str 
     best_m = l[0]
     print(best_m)
     print(l)
+    data = {
+        "result" : l,
+        "best_m" : best_m,
+        "train_name" : train_name,
+        "target" : target,
+        "rows" : df.shape[0],
+        "features" : x.shape[1],
+    }
+
+    return templates.TemplateResponse(request,name="result.html", context= data)
 
 
 

@@ -1,0 +1,54 @@
+<h2>Model results</h2>
+
+<p>Task : {{train_name}}</p>
+<p>Target : {{target}}</p>
+<p>Samples : {{rows}}</p>
+<p>Features : {{features}}</p>
+<h2>Best model</h2>
+
+
+<p>{{best_m["name"]}}</p>
+
+
+<h2>Model Comparison</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Model</th>
+            {% if train_name == "classification" %}
+                <th>Accuracy</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1 score</th>
+            {% else %}
+                <th>MSE</th>
+                <th>RMSE</th>
+                <th>MAE</th>
+                <th>R²</th>
+            {% endif %}
+        </tr>
+    </thead>
+
+
+    <tbody>
+    {% for i in result%}
+    <tr>
+        <td>{{i["name"]}}</td>
+        {% if train_name == "classification" %}
+            <td>{{i["accuracy"] | round(4)}}</td>
+            <td>{{i["precision"] | round(4)}}</td>
+            <td>{{i["recall"] | round(4)}}</td>
+            <td>{{i["f1"] | round(4)}}</td>
+        {% else %}
+            <td>{{i["mse"] | round(2)}}</td>
+            <td>{{i["rmse"] | round(2)}}</td>
+            <td>{{i["mae"] | round(2)}}</td>
+            <td>{{i["r2"] | round(4)}}</td>
+    {% endif %}
+
+
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
