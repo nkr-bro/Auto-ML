@@ -63,7 +63,7 @@ async def upload(request: Request,file: UploadFile = File(...)):
     print(statistic)
     data_id = str(uuid.uuid4())
     df.to_csv(f"uploads/{data_id}.csv", index=False)
-    data =  {"rows" : df.shape[0],"colums" : df.shape[1] , "colum_name" : df.columns.tolist() , "data_type" : df.dtypes.astype(str).to_dict() , "mis_value" : df.isnull().sum().to_dict(),"duplicat" : int(df.duplicated().sum()),"statistic" : statistic,"preview" : df.head(5).values.tolist(),"data_id" : data_id}
+    data =  {"rows" : df.shape[0],"colums" : df.shape[1] , "colum_name" : df.columns.tolist() , "data_type" : df.dtypes.astype(str).to_dict() , "mis_value" : df.isnull().sum().to_dict(),"duplicat" : int(df.duplicated().sum()),"statistic" : statistic,"preview" : df.head(10).values.tolist(),"data_id" : data_id}
     return templates.TemplateResponse(
         request=request,
         name="analysis.html",

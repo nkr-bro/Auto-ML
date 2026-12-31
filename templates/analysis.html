@@ -1,12 +1,54 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src = "https://unpkg.com/lucide@latest"></script>
     <meta charset="utf-8">
     <title>ML AUTO</title>
     <link rel = "stylesheet" href = "/static/style.css">
 </head>
 <body>
-<table>
+<aside class = "sidebar">
+    <h1><i data-lucide = "cpu"></i> Auto ML</h1>
+    <nav>
+        <a href="#"><i data-lucide = "layout-dashboard"></i>  Dashboard</a>
+        <a href="/" class = "active"><i data-lucide = "database"></i>Dataset</a>
+        <a href="#"><i data-lucide = "history"></i>History</a>
+    </nav>
+</aside>
+<main class = "content">
+    <h1>Dataset Analysis</h1>
+    <p>Explore and analyze your dataset</p>
+<div class = "status_data">
+    <div class = "data_card">
+        <p>Total rows</p>
+        <h2>{{rows}}</h2>
+    </div>
+    <div class = "data_card">
+        <p>Columns</p>
+        <h2>{{colums}}</h2>
+    </div>
+    <div class = "data_card">
+        <p>Missing values</p>
+        <h2>{{mis_value.values() |sum}}</h2>
+    </div>
+    <div class = "data_card">
+        <p>Duplicate</p>
+        <h2>{{duplicat}}</h2>
+    </div>
+</div>
+
+<div class = "analytic">
+
+    <div class =  "dataset_exp">
+    <h2>Dataset Explorer</h2>
+    <div class = "tab">
+        <button type = "button" class="tab_btn active"  data-tab = "preview">Preview</button>
+        <button type= "button" class="tab_btn" data-tab = "colums" >Columns</button>
+        <button type = "button" class = "tab_btn" data-tab = "statistic">Statics</button>
+
+    </div>
+
+<table id = "colums" hidden="">
     <thead>
         <tr>
             <th>Colums</th>
@@ -24,8 +66,7 @@
         {% endfor %}
     </tbody>
 </table>
-<h2>Dataset preview</h2>
-<table>
+<table id = "preview">
     <thead>
         <tr>
             {% for i in colum_name %}
@@ -44,7 +85,7 @@
     </tbody>
 </table>
 
-<table>
+<table id = "statistic" hidden>
     <thead>
     <tr>
         <th>Colum</th>
@@ -70,20 +111,42 @@
     </tbody>
 
 </table>
-
+</div>
+<div class = "train_config">
+    <h2>Train Model</h2>
 <form action = "/train" method = "POST">
     <label>Target column</label>
+    <div class = "select_w"><i data-lucide="chevron-down"></i>
     <select name = "target">
         {%for i in colum_name%}
         <option value="{{i}}">{{i}}</option>
         {%endfor%}
     </select>
+    </div>
     <input type = "hidden" name = "data_id" value="{{data_id}}"/>
+    <label>Task type</label>
+    <div class = "select_w"><i data-lucide="chevron-down"></i>
     <select name = "train_name">
         <option value = "regression">Regresion</option>
         <option value = "classification">Classification</option>
     </select>
+    </div>
+    <div class = "train_info">
+        <span>Available models</span>
+        <span>5</span>
+    </div>
+    <div class = "train_info">
+        <span>Train / Test split</span>
+        <span>80/20</span>
+    </div>
     <button type="submit">Train Models</button>
 </form>
+</div>
+</div>
+</main>
+<script>
+    lucide.createIcons();
+</script>
+<script src = "/static/analysis.js" ></script>
 </body>
 </html>
