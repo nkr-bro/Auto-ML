@@ -9,7 +9,17 @@
 
 <p>{{best_m["name"]}}</p>
 
-
+        {% if train_name == "classification" %}
+            <p>Accuracy: {{best_m["accuracy"] | round(4)}}</p>
+            <p>Precision: {{best_m["precision"] | round(4)}}</p>
+            <p>Recall : {{best_m["recall"] | round(4)}}</p>
+            <p>F1 score : {{best_m["f1"] | round(4)}}</p>
+        {% else %}
+            <p>MSE : {{best_m["mse"] | round(2)}}</p>
+            <p>RMSE : {{best_m["rmse"] | round(2)}}</p>
+            <p>MAE : {{best_m["mae"] | round(2)}}</p>
+            <p>R² : {{best_m["r2"] | round(4)}}</p>
+        {% endif %}
 <h2>Model Comparison</h2>
 
 <table>
@@ -32,6 +42,7 @@
 
 
     <tbody>
+
     {% for i in result%}
     <tr>
         <td>{{i["name"]}}</td>
