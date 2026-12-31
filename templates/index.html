@@ -16,15 +16,30 @@
         <a href="#"><i data-lucide="history"></i>History</a>
     </nav>
    </aside>
-
-    <main>
+    <main class = "content">
+        <h1>Dataset</h1>
+        <p>Upload and analyze file</p>
+        <div class = "uploadc">
+        <h2>Upload Dataset</h2>
         <form action="/upload" method="POST" enctype="multipart/form-data">
-            <input type="file" name="file" accept=".csv" required>
-            <button type="submit">Upload</button>
+
+
+
+            <div class = "upload_file">
+                <i data-lucide="cloud-upload"></i>
+                <h3>Drag & drop your CSV file here</h3>
+                <p>or browse files</p>
+                <input type="file" name="file" accept=".csv" required>
+                <p>CSV only · Maximum 10 MB</p>
+                <p class = "erors"></p>
+            </div>
+            <button type="submit">Analyze Dataset</button>
         </form>
+        </div>
     </main>
 <script>
     lucide.createIcons();
 </script>
+<script src = "/static/script.js?v=2"></script>
 </body>
 </html>
