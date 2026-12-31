@@ -16,3 +16,22 @@
         {% endfor %}
     </tbody>
 </table>
+<h2>Dataset preview</h2>
+<table>
+    <thead>
+        <tr>
+            {% for i in colum_name %}
+            <th>{{i}}</th>
+            {% endfor %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for j in preview %}
+        <tr>
+            {% for v in j %}
+            <td>{{v}}</td>
+            {% endfor %}
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
