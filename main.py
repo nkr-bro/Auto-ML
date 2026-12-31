@@ -1,9 +1,12 @@
+
+
 from fastapi import FastAPI
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from fastapi import UploadFile,File
 from fastapi import HTTPException
+import pandas as pd
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
@@ -23,7 +26,13 @@ async def upload(file: UploadFile = File(...)):
 
     if file.size == 0:
         raise HTTPException(status_code=400, detail="File empty")
+    try:
+        df = pd.read_csv(file.file)
+    except pd.errors.EmptyDataError:
+        raise HTTPException(status_code=400, detail="File empty")
+    except pd.errors.ParserError:
+        raise HTTPException(status_code=400, detail="File empty")
+    except UnicodeDecodeError:
+        raise HTTPException(status_code=400, detail="File empty")
 
-    else:
-        return file.filename,file.size,file.content_type
-
+    return {"rows" : df.shape[0],"colums" : df.shape[1] , "colum_name" : df.columns.tolist()}
