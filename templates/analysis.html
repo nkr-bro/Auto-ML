@@ -54,8 +54,24 @@
         <td>{{statistic[i]["std"]| round(2)}}</td>
         <td>{{statistic[i]["min"] | round(2)}}</td>
         <td>{{statistic[i]["max"] | round(2)}}</td>
-        {% endfor %}
+
     </tr>
+    {% endfor %}
     </tbody>
 
 </table>
+
+<form action = "/train" method = "POST">
+    <label>Target column</label>
+    <select name = "target">
+        {%for i in colum_name%}
+        <option value="{{i}}">{{i}}</option>
+        {%endfor%}
+    </select>
+    <input type = "hidden" name = "data_id" value="{{data_id}}"/>
+    <select name = "train_name">
+        <option value = "regression">Regresion</option>
+        <option value = "classification">Classification</option>
+    </select>
+    <button type="submit">Train Models</button>
+</form>
