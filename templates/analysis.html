@@ -1,3 +1,11 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>ML AUTO</title>
+    <link rel = "stylesheet" href = "/static/style.css">
+</head>
+<body>
 <table>
     <thead>
         <tr>
@@ -38,12 +46,14 @@
 
 <table>
     <thead>
-        <td>Colum</td>
-        <td>Count</td>
-        <td>Mean</td>
-        <td>Std</td>
-        <td>Min</td>
-        <td>Max</td>
+    <tr>
+        <th>Colum</th>
+        <th>Count</th>
+        <th>Mean</th>
+        <th>Std</th>
+        <th>Min</th>
+        <th>Max</th>
+    </tr>
     </thead>
     <tbody>
     {%for i in statistic %}
@@ -75,3 +85,5 @@
     </select>
     <button type="submit">Train Models</button>
 </form>
+</body>
+</html>

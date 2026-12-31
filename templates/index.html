@@ -1,16 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src = "https://unpkg.com/lucide@latest"></script>
     <meta charset="UTF-8">
     <title>Auto ML</title>
-    <link rel="stylesheet" href = "/static/style.css"/>
+    <link rel="stylesheet" href = "/static/style.css?v=2"/>
 </head>
 
 <body>
-    <h1>Auto ML</h1>
-    <form action = "/upload" method = "POST" enctype = "multipart/form-data">
-        <input type = "file" name = "file" accept = ".csv" required >
-        <button type = "submit" >Upload</button>
-    </form>
+<aside class = "sidebar">
+    <h1><i data-lucide="cpu"></i> Auto ML</h1>
+    <nav>
+        <a href="#"><i data-lucide = "layout-dashboard"></i>  Dashboard</a>
+        <a href="#" class = "active"><i data-lucide = "database"></i>Dataset</a>
+        <a href="#"><i data-lucide="history"></i>History</a>
+    </nav>
+   </aside>
+
+    <main>
+        <form action="/upload" method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" accept=".csv" required>
+            <button type="submit">Upload</button>
+        </form>
+    </main>
+<script>
+    lucide.createIcons();
+</script>
 </body>
 </html>
