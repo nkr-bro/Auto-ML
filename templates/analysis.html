@@ -1,0 +1,18 @@
+<table>
+    <thead>
+        <tr>
+            <th>Colums</th>
+            <th>Data type</th>
+            <th>Missing value</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for i in colum_name %}
+        <tr>
+            <td>{{i}}</td>
+            <td>{{data_type[i]}}</td>
+            <td>{{mis_value[i]}}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

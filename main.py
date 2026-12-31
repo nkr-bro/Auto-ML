@@ -17,7 +17,7 @@ async def index(request: Request):
     return templates.TemplateResponse(request=request, name="index.html")
 
 @app.post("/upload")
-async def upload(file: UploadFile = File(...)):
+async def upload(request: Request,file: UploadFile = File(...)):
     if not file.filename.lower().endswith(".csv"):
         raise HTTPException(status_code=400, detail="Not a CSV file")
 
@@ -34,5 +34,10 @@ async def upload(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="File empty")
     except UnicodeDecodeError:
         raise HTTPException(status_code=400, detail="File empty")
-
-    return {"rows" : df.shape[0],"colums" : df.shape[1] , "colum_name" : df.columns.tolist() , "data_type" : df.dtypes.astype(str).to_dict() , "mis_value" : df.isnull().sum().to_dict(),"duplicat" : int(df.duplicated().sum())}
+    statistic = df.describe().to_dict()
+    data =  {"rows" : df.shape[0],"colums" : df.shape[1] , "colum_name" : df.columns.tolist() , "data_type" : df.dtypes.astype(str).to_dict() , "mis_value" : df.isnull().sum().to_dict(),"duplicat" : int(df.duplicated().sum()),"statistic" : statistic}
+    return templates.TemplateResponse(
+        request=request,
+        name="analysis.html",
+        context=data,
+    )
