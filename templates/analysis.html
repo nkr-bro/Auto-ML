@@ -35,3 +35,27 @@
     {% endfor %}
     </tbody>
 </table>
+
+<table>
+    <thead>
+        <td>Colum</td>
+        <td>Count</td>
+        <td>Mean</td>
+        <td>Std</td>
+        <td>Min</td>
+        <td>Max</td>
+    </thead>
+    <tbody>
+    {%for i in statistic %}
+        <tr>
+        <td>{{i}}</td>
+        <td>{{statistic[i]["count"] | round(2)}}</td>
+        <td>{{statistic[i]["mean"] | round(2)}}</td>
+        <td>{{statistic[i]["std"]| round(2)}}</td>
+        <td>{{statistic[i]["min"] | round(2)}}</td>
+        <td>{{statistic[i]["max"] | round(2)}}</td>
+        {% endfor %}
+    </tr>
+    </tbody>
+
+</table>

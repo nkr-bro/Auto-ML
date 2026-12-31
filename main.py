@@ -1,5 +1,4 @@
 
-
 from fastapi import FastAPI
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
@@ -35,9 +34,11 @@ async def upload(request: Request,file: UploadFile = File(...)):
     except UnicodeDecodeError:
         raise HTTPException(status_code=400, detail="File empty")
     statistic = df.describe().to_dict()
+    print(statistic)
     data =  {"rows" : df.shape[0],"colums" : df.shape[1] , "colum_name" : df.columns.tolist() , "data_type" : df.dtypes.astype(str).to_dict() , "mis_value" : df.isnull().sum().to_dict(),"duplicat" : int(df.duplicated().sum()),"statistic" : statistic,"preview" : df.head(5).values.tolist()}
     return templates.TemplateResponse(
         request=request,
         name="analysis.html",
         context=data,
     )
+
