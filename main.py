@@ -153,11 +153,17 @@ async def train(target:str = Form(...),train_name:str = Form(...),data_id : str 
         models = {
             "Linear Regression" : LinearRegression(),
             "Ridge" : Ridge(),
+            "Decision Tree" : DecisionTreeRegressor(random_state=42),
+            "Random Forest" : RandomForestRegressor(random_state=42),
+            "Gradient Boosting" : GradientBoostingRegressor(random_state=42),
         }
     else:
         models = {
             "Logistic Regression" : LogisticRegression(),
             "KNN" : KNeighborsClassifier(),
+            "Decision Tree" : DecisionTreeClassifier(random_state=42),
+            "Random Forest" : RandomForestClassifier(random_state=42),
+            "Gradient Boosting" : GradientBoostingClassifier(random_state=42),
         }
     l = []
     for i,m in models.items():
