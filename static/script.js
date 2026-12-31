@@ -38,9 +38,42 @@ uploads.addEventListener("drop", function (event) {
         eror.textContent = "Max file size is 10MB";
         return;
     }
+    if (files.size === 0) {
+        eror.textContent = "CSV file is empty";
+        return;
+    }
 
     eror.textContent = "";
     fileinput.files = file;
+})
+
+
+fileinput.addEventListener("change", function () {
+    eror.textContent = "";
+    const file = fileinput.files[0];
+
+    if (!file) {
+        return;
+    }
+
+    if (!file.name.toLowerCase().endsWith(".csv")) {
+        eror.textContent = "Please select CSV file";
+        fileinput.value = "";
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        eror.textContent = "Max file size is 10MB";
+        fileinput.value = "";
+        return;
+    }
+
+    if (file.size === 0) {
+        eror.textContent = "CSV file is empty";
+        fileinput.value = "";
+        return;
+    }
+
 })
 
 
