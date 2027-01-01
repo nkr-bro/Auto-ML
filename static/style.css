@@ -481,3 +481,46 @@ body {
     color: coral;
     font-weight: bold;
 }
+
+
+.no_grafik{
+    background: #1C1C1C;
+    border-radius: 12px;
+    margin-top: 25px;
+    padding: 60px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 15px;
+    min-height: 300px;
+}
+
+.no_grafik > svg {
+    width: 64px;
+    height: 64px;
+    color: coral;
+}
+
+.no_btn {
+    background: coral;
+    color: black;
+    padding: 14px 24px;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.no_grafik p {
+    color: lightgray;
+}
+
+.no_btn svg {
+    width: 18px;
+    height: 18px;
+}

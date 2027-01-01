@@ -10,6 +10,8 @@ from fastapi import UploadFile,File
 from fastapi import HTTPException
 import pandas as pd
 import joblib
+
+from database import get_last
 from sklearn.metrics._plot import regression
 
 from database  import init_db
@@ -89,7 +91,7 @@ async def upload(request: Request,file: UploadFile = File(...)):
     statistic = df.describe().to_dict()
     print(statistic)
     data_id = str(uuid.uuid4())
-    request.session["session_id"] = data_id
+    request.session["current_session_id"] = data_id
     df.to_csv(f"uploads/{data_id}.csv", index=False)
     data =  {"rows" : df.shape[0],"colums" : df.shape[1] , "colum_name" : df.columns.tolist() , "data_type" : df.dtypes.astype(str).to_dict() , "mis_value" : df.isnull().sum().to_dict(),"duplicat" : int(df.duplicated().sum()),"statistic" : statistic,"preview" : df.head(10).values.tolist(),"data_id" : data_id}
     return templates.TemplateResponse(
@@ -348,7 +350,43 @@ async def history_model(request: Request, model_id: str):
         "features" : h["features"],
         "max_rmse" : max_rmse,
         "model_id" : model_id,
+
     }
 
     return templates.TemplateResponse(request = request,name = "result.html", context= data)
+
+
+
+@app.get("/dashboard")
+async def dashboard(request: Request):
+    ses_id = get_s_id(request)
+
+    d = request.session.get("current_data_id")
+    h = get_last(ses_id, d)
+
+    if h is None:
+        return templates.TemplateResponse(
+            request=request,
+            name = "no_dashboard.html",
+        )
+
+    results = json.loads(h["results"])
+    best_m = results[0]
+
+    if h["train_name"] == "regression":
+        max_rmse = max([x["rmse"] for x in results])
+    else:
+        max_rmse = 0
+    data = {
+        "result": results,
+        "best_m": best_m,
+        "train_name": h["train_name"],
+        "target": h["target"],
+        "rows": h["rows"],
+        "features": h["features"],
+        "max_rmse": max_rmse,
+        "model_id": h["model_id"],
+    }
+
+    return templates.TemplateResponse(request=request,name = "result.html", context= data)
 

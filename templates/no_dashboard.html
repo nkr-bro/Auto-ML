@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AutoML dashboard</title>
+    <link rel = "stylesheet" href = "/static/style.css?v=6">
+    <script src = "https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<aside class = "sidebar">
+  <h1><i data-lucide = "cpu" ></i> AutoML</h1>
+
+  <nav>
+    <a href="/dashboard" class = "active">
+      <i data-lucide = "layout-dashboard"></i> Dashboard
+    </a>
+    <a href = "/">
+      <i data-lucide = "database"></i> Dataset
+    </a>
+    <a href = "/history">
+      <i data-lucide = "history"></i> History
+    </a>
+  </nav>
+</aside>
+
+<main class = "content">
+  <h1>Dashboard</h1>
+  <p>Explore your model training results</p>
+
+  <div class = "no_grafik">
+    <i data-lucide = "chart-no-axes-combined">
+    </i>
+
+    <h2>No training results yet</h2>
+
+    <p>Upload a dataset and train your first model</p>
+
+    <a href = "/" class = "no_btn">
+      <i data-lucide = "upload"></i> Upload Dataset
+
+    </a>
+  </div>
+</main>
+
+<script>
+  lucide.createIcons()
+</script>
+</body>
+</html>

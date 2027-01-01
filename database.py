@@ -59,3 +59,15 @@ def get_model(model_id,session_id):
 
     db.close()
     return model
+
+
+def get_last(session_id,data_id):
+    db = sqlite3.connect('database.db')
+    db.row_factory = sqlite3.Row
+
+    model = db.cursor().execute('''
+    SELECT * FROM history WHERE session_id = ? AND data_id = ? ORDER BY created_at DESC LIMIT 1 ''' , (session_id,data_id,)).fetchone()
+
+
+    db.close()
+    return model
