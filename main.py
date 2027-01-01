@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi import UploadFile,File
 from fastapi import HTTPException
 import pandas as pd
+import joblib
 from scipy.cluster.hierarchy import average
 from sklearn.metrics import accuracy_score
 from sklearn.metrics import precision_score
@@ -19,6 +20,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder
 import os
+from sklearn.base import clone
 from sklearn.linear_model import LinearRegression
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import StandardScaler
@@ -166,13 +168,14 @@ async def train(request: Request,target:str = Form(...),train_name:str = Form(..
             "Gradient Boosting" : GradientBoostingClassifier(random_state=42),
         }
     l = []
+    model = {}
     for i,m in models.items():
         model_p = Pipeline([
-            ("preprocessor" ,preprocessor),
+            ("preprocessor" ,clone(preprocessor)),
             ("model" , m )
         ])
         model_p.fit(x_train,y_train)
-
+        model[i] = model_p
         if train_name == "regression":
             y_pred = model_p.predict(x_test)
             print(y_pred)
@@ -215,6 +218,11 @@ async def train(request: Request,target:str = Form(...),train_name:str = Form(..
     else:
         l.sort(key=lambda x: x["f1"] ,reverse=True)
     best_m = l[0]
+    b_n = best_m["name"]
+    b_m = model[b_n]
+    model_id = str(uuid.uuid4())
+
+    joblib.dump(b_m, f"models/{model_id}.joblib")
     if train_name == "regression":
         max_rmse = max([x["rmse"] for x in l])
     else:
@@ -229,6 +237,7 @@ async def train(request: Request,target:str = Form(...),train_name:str = Form(..
         "rows" : df.shape[0],
         "features" : x.shape[1],
         "max_rmse" : max_rmse,
+        "model_id" : model_id,
     }
 
     return templates.TemplateResponse(request,name="result.html", context= data)
