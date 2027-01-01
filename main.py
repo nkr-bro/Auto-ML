@@ -215,6 +215,10 @@ async def train(request: Request,target:str = Form(...),train_name:str = Form(..
     else:
         l.sort(key=lambda x: x["f1"] ,reverse=True)
     best_m = l[0]
+    if train_name == "regression":
+        max_rmse = max([x["rmse"] for x in l])
+    else:
+        max_rmse = 0
     print(best_m)
     print(l)
     data = {
@@ -224,6 +228,7 @@ async def train(request: Request,target:str = Form(...),train_name:str = Form(..
         "target" : target,
         "rows" : df.shape[0],
         "features" : x.shape[1],
+        "max_rmse" : max_rmse,
     }
 
     return templates.TemplateResponse(request,name="result.html", context= data)

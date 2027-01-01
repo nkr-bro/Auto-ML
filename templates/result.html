@@ -1,33 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src = "https://unpkg.com/lucide@latest"></script>
     <meta charset="UTF-8">
     <title>Auto ML - Result</title>
     <link rel = "stylesheet"  href = "/static/style.css"/>
 </head>
 <body>
-<h2>Model results</h2>
+<aside class = "sidebar">
+    <h1><i data-lucide = "cpu"></i> Auto ML</h1>
+    <nav>
+        <a href="#"  class = "active"><i data-lucide = "layout-dashboard"></i>  Dashboard</a>
+        <a href="/"><i data-lucide = "database"></i>Dataset</a>
+        <a href="#"><i data-lucide = "history"></i>History</a>
+    </nav>
+</aside>
+<main class = "content">
+    <h1>Dashboard</h1>
+    <p>Explore your model training results</p>
+<div class = "grid_dsh">
+    <div class = "model_p">
+        <h2>Model Perfomance</h2>
+        {% if train_name == "classification"%}
+            <p class = "chart_d">F1 Score ·  Higher is better</p>
+        {% else %}
+        <p class = "chart_d"> RMSE · Lower is better</p>
+        {% endif %}
+        {% for i in result %}
+        <div class = "bar_row">
+            <div class = "bar_info">
+                <span>{{i["name"]}}</span>
+                {% if train_name == "classification" %}
+                    <span>{{i["f1"] | round(4)}}</span>
+                {% else %}
+                    <span>{{i["rmse"] | round(2)}}</span>
+                {% endif %}
+            </div>
 
-<p>Task : {{train_name}}</p>
-<p>Target : {{target}}</p>
-<p>Samples : {{rows}}</p>
-<p>Features : {{features}}</p>
-<h2>Best model</h2>
+            <div class = "bar_track">
+                {% if train_name == "classification" %}
+                    <div class = "bar_full"
+                        style = "width: {{i['f1'] * 100}}%">
+                    </div>
+                {% else %}
+                    <div class="bar_full"
+                         style="width: {{i['rmse'] / max_rmse * 100 if max_rmse > 0 else 0}}%">
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class = "best_m">
+        <h2>Best model</h2>
 
 
-<p>{{best_m["name"]}}</p>
+<p class="best_name">{{best_m["name"]}}</p>
 
         {% if train_name == "classification" %}
-            <p>Accuracy: {{best_m["accuracy"] | round(4)}}</p>
-            <p>Precision: {{best_m["precision"] | round(4)}}</p>
-            <p>Recall : {{best_m["recall"] | round(4)}}</p>
-            <p>F1 score : {{best_m["f1"] | round(4)}}</p>
+            <div class = "metric">
+                <span>Accuracy</span>
+                <span>{{best_m["accuracy"] | round(4)}}</span>
+            </div>
+            <div class = "metric">
+                <span>Precision</span>
+                <span>{{best_m["precision"] | round(4)}}</span>
+            </div>
+            <div class = "metric">
+                <span>Recall</span>
+                <span>{{best_m["recall"] | round(4)}}</span>
+            </div>
+            <div class = "metric">
+                <span>F1 Score</span>
+                <span>{{best_m["f1"] | round(4)}}</span>
+            </div>
         {% else %}
-            <p>MSE : {{best_m["mse"] | round(2)}}</p>
-            <p>RMSE : {{best_m["rmse"] | round(2)}}</p>
-            <p>MAE : {{best_m["mae"] | round(2)}}</p>
-            <p>R² : {{best_m["r2"] | round(4)}}</p>
+            <div class = "metric">
+                <span>MSE</span>
+                <span>{{best_m["mse"] | round(2)}}</span>
+            </div>
+            <div class = "metric">
+                <span>RMSE</span>
+                <span>{{best_m["rmse"] | round(2)}}</span>
+            </div>
+            <div class = "metric">
+                <span>MAE</span>
+                <span>{{best_m["mae"] | round(2)}}</span>
+            </div>
+            <div class = "metric">
+                <span>R²</span>
+                <span>{{best_m["r2"] | round(4)}}</span>
+            </div>
         {% endif %}
+    </div>
+</div>
+
+<div class = "model_comp">
 <h2>Model Comparison</h2>
 
 <table>
@@ -71,5 +140,11 @@
     {% endfor %}
     </tbody>
 </table>
+</div>
+</main>
+
+<script>
+    lucide.createIcons();
+</script>
 </body>
 </html>
