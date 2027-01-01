@@ -8,6 +8,7 @@ from fastapi import UploadFile,File
 from fastapi import HTTPException
 import pandas as pd
 import joblib
+from fastapi.responses import FileResponse
 from scipy.cluster.hierarchy import average
 from sklearn.metrics import accuracy_score
 from sklearn.metrics import precision_score
@@ -223,6 +224,8 @@ async def train(request: Request,target:str = Form(...),train_name:str = Form(..
     model_id = str(uuid.uuid4())
 
     joblib.dump(b_m, f"models/{model_id}.joblib")
+    r_df = pd.DataFrame(l)
+    r_df.to_csv(f"models/{model_id}.csv" , index = False)
     if train_name == "regression":
         max_rmse = max([x["rmse"] for x in l])
     else:
@@ -244,3 +247,31 @@ async def train(request: Request,target:str = Form(...),train_name:str = Form(..
 
 
 
+@app.get("/download/{model_id}")
+async def download_file(model_id: str):
+    try:
+        uuid.UUID(model_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="invalid model id")
+
+
+    file_path = f"models/{model_id}.joblib"
+    if not os.path.isfile(file_path):
+        raise HTTPException(status_code=404, detail="model not found")
+
+
+    return FileResponse(path = file_path, media_type="application/octet-stream" ,filename=f"{model_id}.joblib")
+
+@app.get("/download_result/{model_id}")
+async def download_result(model_id: str):
+    try:
+        uuid.UUID(model_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="invalid model id")
+
+    file_p = f"models/{model_id}.csv"
+
+    if not os.path.isfile(file_p):
+        raise HTTPException(status_code=404, detail="model not found")
+
+    return FileResponse(path = file_p, media_type="text/csv", filename=f"{model_id}.csv")

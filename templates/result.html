@@ -4,13 +4,13 @@
     <script src = "https://unpkg.com/lucide@latest"></script>
     <meta charset="UTF-8">
     <title>Auto ML - Result</title>
-    <link rel = "stylesheet"  href = "/static/style.css"/>
+    <link rel = "stylesheet"  href = "/static/style.css?v=3"/>
 </head>
 <body>
 <aside class = "sidebar">
     <h1><i data-lucide = "cpu"></i> Auto ML</h1>
     <nav>
-        <a href="#"  class = "active"><i data-lucide = "layout-dashboard"></i>  Dashboard</a>
+        <a href="/dashboard"  class = "active"><i data-lucide = "layout-dashboard"></i>  Dashboard</a>
         <a href="/"><i data-lucide = "database"></i>Dataset</a>
         <a href="#"><i data-lucide = "history"></i>History</a>
     </nav>
@@ -93,12 +93,16 @@
                 <span>{{best_m["r2"] | round(4)}}</span>
             </div>
         {% endif %}
+        <a href="/download/{{model_id}}" class =  "download_btn" ><i data-lucide="download"></i>Download Model</a>
     </div>
 </div>
 
 <div class = "model_comp">
-<h2>Model Comparison</h2>
+    <div class="heade_mc">
+        <h2>Model Comparison</h2>
+        <a href="/download_result/{{model_id}}" class = "download_csv"> <i data-lucide="download"></i>Download CSV</a>
 
+    </div>
 <table>
     <thead>
         <tr>

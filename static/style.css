@@ -395,3 +395,47 @@ body {
     font-size:  13px;
     margin-bottom: 25px;
 }
+
+.download_btn{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: coral;
+    color: black;
+    padding: 14px;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 14px;
+    margin-top: 20px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.download_btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+
+.heade_mc {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.download_csv {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: coral;
+    background: transparent;
+    border: 1px solid coral;
+    border-radius: 8px;
+    padding: 10px 14px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+
+}
