@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AutoMl history</title>
+    <link rel = "stylesheet" href = "/static/style.css?v=5">
+    <script src = "https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+<aside class = "sidebar">
+    <h1><i data-lucide="brain"></i>AutoMl</h1>
+
+    <nav>
+        <a href="/dashboard">
+            <i data-lucide="layout-dashboard"></i>
+            Dashboard
+        </a>
+
+
+    <a href = "/">
+        <i data-lucide="database"></i>
+        Dataset
+    </a>
+
+    <a href = "/history" class  = "active">
+        <i data-lucide="history"></i>
+        History
+    </a>
+    </nav>
+</aside>
+
+<main class = "content">
+    <h1>History</h1>
+    <p>Explore your previous training sessions</p>
+
+    <div class = "history_card">
+        {% if history %}
+        <table>
+            <thead>
+            <tr>
+                <th>Date</th>
+                <th>Task</th>
+                <th>Target</th>
+                <th>Rows</th>
+                <th>Best Model</th>
+            </tr>
+            </thead>
+
+
+            <tbody>
+            {% for i in history %}
+            <tr onClick = "window.location.href = '/history/{{i.model_id}}'">
+                <td>{{ i.created_at[:10] }}</td>
+            <td>{{ i.train_name }}</td>
+            <td>{{ i.target}}</td>
+            <td>{{ i.rows }}</td>
+            <td>{{ i.best_model }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+        <p>No history found</p>
+        {% endif %}
+    </div>
+    </main>
+
+<script>
+    lucide.createIcons();
+</script>
+
+</body>
+</html>
+
+
+
+
+

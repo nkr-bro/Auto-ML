@@ -1,3 +1,5 @@
+from urllib import request
+
 import numpy as np
 from fastapi import Form
 from fastapi import FastAPI
@@ -8,6 +10,9 @@ from fastapi import UploadFile,File
 from fastapi import HTTPException
 import pandas as pd
 import joblib
+from sklearn.metrics._plot import regression
+
+from database  import init_db
 from fastapi.responses import FileResponse
 from scipy.cluster.hierarchy import average
 from sklearn.metrics import accuracy_score
@@ -21,6 +26,8 @@ from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder
 import os
+from database import save_history
+from starlette.middleware.sessions import SessionMiddleware
 from sklearn.base import clone
 from sklearn.linear_model import LinearRegression
 from sklearn.compose import ColumnTransformer
@@ -35,13 +42,30 @@ from sklearn.ensemble import RandomForestRegressor, RandomForestClassifier
 from sklearn.ensemble import GradientBoostingRegressor, GradientBoostingClassifier
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.model_selection import  train_test_split
+from database import get_history
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
+init_db()
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.environ["SESSION_SECRET"],
+    same_site = "lax",
+    https_only=False,
 
+)
+from database import get_model
+import json
 templates = Jinja2Templates(directory="templates")
-
+def get_s_id(request: Request):
+    if "session_id" in request.session:
+        return request.session["session_id"]
+    else:
+        request.session["session_id"] = str(uuid.uuid4())
+        return request.session["session_id"]
 @app.get("/")
 async def index(request: Request):
+    get_s_id(request)
+    print(get_s_id(request))
     return templates.TemplateResponse(request=request, name="index.html")
 
 @app.post("/upload")
@@ -65,6 +89,7 @@ async def upload(request: Request,file: UploadFile = File(...)):
     statistic = df.describe().to_dict()
     print(statistic)
     data_id = str(uuid.uuid4())
+    request.session["session_id"] = data_id
     df.to_csv(f"uploads/{data_id}.csv", index=False)
     data =  {"rows" : df.shape[0],"colums" : df.shape[1] , "colum_name" : df.columns.tolist() , "data_type" : df.dtypes.astype(str).to_dict() , "mis_value" : df.isnull().sum().to_dict(),"duplicat" : int(df.duplicated().sum()),"statistic" : statistic,"preview" : df.head(10).values.tolist(),"data_id" : data_id}
     return templates.TemplateResponse(
@@ -75,6 +100,7 @@ async def upload(request: Request,file: UploadFile = File(...)):
 
 @app.post("/train")
 async def train(request: Request,target:str = Form(...),train_name:str = Form(...),data_id : str = Form(...)):
+    ses_id = get_s_id(request)
     print(target)
     print(train_name)
     print(data_id)
@@ -226,6 +252,17 @@ async def train(request: Request,target:str = Form(...),train_name:str = Form(..
     joblib.dump(b_m, f"models/{model_id}.joblib")
     r_df = pd.DataFrame(l)
     r_df.to_csv(f"models/{model_id}.csv" , index = False)
+    save_history(
+        model_id = model_id,
+        data_id = data_id,
+        train_name = train_name,
+        target = target,
+        rows = df.shape[0],
+        features = x.shape[1],
+        best_model= b_n,
+        results=l,
+        session_id=ses_id
+    )
     if train_name == "regression":
         max_rmse = max([x["rmse"] for x in l])
     else:
@@ -275,3 +312,43 @@ async def download_result(model_id: str):
         raise HTTPException(status_code=404, detail="model not found")
 
     return FileResponse(path = file_p, media_type="text/csv", filename=f"{model_id}.csv")
+
+
+@app.get("/history")
+async def history(request: Request):
+    ses_id = get_s_id(request)
+    h = get_history(ses_id)
+
+    return templates.TemplateResponse(request = request,name = "history.html", context= {"history" : h})
+
+
+@app.get("/history/{model_id}")
+async def history_model(request: Request, model_id: str):
+    ses_id = get_s_id(request)
+    h = get_model(model_id  , ses_id)
+    if h is None:
+        raise HTTPException(status_code=404, detail="model not found")
+
+    results = json.loads(h["results"])
+
+    best_m = results[0]
+
+
+    if h["train_name"] == "regression":
+        max_rmse = max([x["rmse"] for x in results])
+    else:
+        max_rmse = 0
+
+    data = {
+        "result" : results,
+        "best_m" : best_m,
+        "train_name" : h["train_name"],
+        "target" : h["target"],
+        "rows" : h["rows"],
+        "features" : h["features"],
+        "max_rmse" : max_rmse,
+        "model_id" : model_id,
+    }
+
+    return templates.TemplateResponse(request = request,name = "result.html", context= data)
+

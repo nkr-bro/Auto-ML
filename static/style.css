@@ -439,3 +439,45 @@ body {
     font-weight: bold;
 
 }
+
+
+.history_card {
+    background: #1C1C1C;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 25px;
+    overflow-x: auto;
+}
+
+.history_card table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.history_card td {
+    padding: 12px;
+    border-bottom: 1px solid #333333;
+}
+
+.history_card th {
+    text-align: left;
+    padding: 12px;
+    color: lightgray;
+    background: #333333;
+}
+
+
+.history_card tbody tr {
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.history_card tbody tr:hover {
+    background: #282828;
+}
+
+.history_card td:last-child {
+    color: coral;
+    font-weight: bold;
+}
