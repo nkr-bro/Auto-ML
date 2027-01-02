@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>AutoML dashboard</title>
-    <link rel = "stylesheet" href = "/static/style.css?v=6">
+    <link rel = "stylesheet" href = "/static/style.css?v=8">
     <script src = "https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
@@ -21,6 +21,43 @@
       <i data-lucide = "history"></i> History
     </a>
   </nav>
+<div class="sidebar-stat">
+    <div class="system_status">
+        <h3>
+            <i data-lucide="activity"></i>
+            System Status
+        </h3>
+
+        <div class="status_row">
+            <span>CPU usage</span>
+            <span id="cpu_value">--%</span>
+        </div>
+        <div class="status_t">
+            <div class="status_f" id="cpu_bar"></div>
+        </div>
+
+        <div class="status_row">
+            <span>RAM usage</span>
+            <span id="ram_value">--%</span>
+        </div>
+        <div class="status_t">
+            <div class="status_f" id="ram_bar"></div>
+        </div>
+
+        <div class="server_status">
+            <span>Server Status</span>
+            <span id="server_state">Checking...</span>
+        </div>
+    </div>
+
+    <a href="https://github.com/nkr-bro/Auto-ML" class="github" target="_blank" rel="noopener noreferrer">
+        <i data-lucide="github"></i>
+        <span>GitHub</span>
+        <i data-lucide="external-link"></i>
+    </a>
+
+    <p>AutoML v1.0.0</p>
+</div>
 </aside>
 
 <main class = "content">
@@ -45,5 +82,7 @@
 <script>
   lucide.createIcons()
 </script>
+
+<script src = "/static/status.js?v=1"></script>
 </body>
 </html>

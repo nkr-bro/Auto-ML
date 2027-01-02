@@ -10,7 +10,7 @@ from fastapi import UploadFile,File
 from fastapi import HTTPException
 import pandas as pd
 import joblib
-
+import psutil
 from database import get_last
 from sklearn.metrics._plot import regression
 
@@ -91,7 +91,7 @@ async def upload(request: Request,file: UploadFile = File(...)):
     statistic = df.describe().to_dict()
     print(statistic)
     data_id = str(uuid.uuid4())
-    request.session["current_session_id"] = data_id
+    request.session["current_data_id"] = data_id
     df.to_csv(f"uploads/{data_id}.csv", index=False)
     data =  {"rows" : df.shape[0],"colums" : df.shape[1] , "colum_name" : df.columns.tolist() , "data_type" : df.dtypes.astype(str).to_dict() , "mis_value" : df.isnull().sum().to_dict(),"duplicat" : int(df.duplicated().sum()),"statistic" : statistic,"preview" : df.head(10).values.tolist(),"data_id" : data_id}
     return templates.TemplateResponse(
@@ -390,3 +390,9 @@ async def dashboard(request: Request):
 
     return templates.TemplateResponse(request=request,name = "result.html", context= data)
 
+@app.get("/status")
+async def status():
+    return {
+        "cpu" : psutil.cpu_percent(),
+        "ram" : psutil.virtual_memory().percent,
+    }
